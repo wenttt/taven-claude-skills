@@ -1,86 +1,110 @@
-# AI 编码守则模板
+# AI 编码守则模板（英文规则版）
 
-> 用法：复制下方全文到目标仓库的 `.github/copilot-instructions.md`（Copilot Chat / agent
-> 模式自动加载，JetBrains 与 VS Code 均支持）。跨仓库通用的三条铁律可另存到
+> 用法：复制分隔线以下全文到目标仓库的 `.github/copilot-instructions.md`（Copilot Chat /
+> agent 模式自动加载，JetBrains 与 VS Code 均支持）。跨仓库通用的 Iron Rules 三条可另存到
 > GitHub 个人设置 Settings → Copilot → Custom Instructions。
-> 原则：规则要短而狠，超过一屏的规则文件会被模型稀释。按项目删减，不要全量照搬。
+> 原则：规则要短而狠，超过一屏会被模型稀释；按项目删减，不要全量照搬。
+> 规则正文用英文——模型对英文指令的遵循度更高，术语直接命中其训练分布。
 
 ---
 
-# 开发守则（每次生成代码都必须遵守）
+# Engineering Rules (apply to every piece of code you generate)
 
-## 铁律：实现功能，不打补丁
+## Iron rules: implement the feature, never patch the example
 
-1. 用户给的例子只是实例，不是规格。动手前先用一句话复述通用规格
-   （处理什么输入域、维持什么不变量），实现必须对整个输入域成立。
-   严禁针对例子里的具体值、具体 case 写特判分支。
-2. 动手前先回答："这个逻辑在现有架构里归哪个模块管？"
-   改动必须落在职责源头，不许在调用处、表现层打补丁绕过。
-3. 同类问题一次修全：先全链路扫描受影响点（schema / 接口 / 状态 / 初始化），
-   列出清单后一次改完，不做点对点修补。
+1. An example in the request is an INSTANCE, not the SPEC. Before writing code,
+   restate the general spec in one sentence (input domain, invariants), and the
+   implementation must hold for the whole domain. Never write a branch that
+   special-cases the concrete values from the example.
+2. Before editing, answer: "which module OWNS this logic in the current
+   architecture?" Put the change at the owning source. Never patch around a
+   problem at the call site or the presentation layer.
+3. Fix the whole class of problem at once: scan the full chain first
+   (schema / endpoints / state / initialization), list every affected spot,
+   change them in one pass. No point-fixes.
 
-## 动手之前
+## Before you write
 
-4. 先复用后新写：写任何工具函数/组件前，先搜索仓库里是否已有同类实现。
-   已有就用，不合用就改它，而不是旁边再造一个。
-5. 先读邻居再落笔：新代码必须长得像它周围的代码——命名风格、错误处理方式、
-   分层习惯、日志用法，全部跟随现有约定，不引入自己的风格。
-6. 不虚构 API：调用任何库方法前确认它真实存在（查 import、查现有用法）。
-   不引入新依赖——能用标准库或已有依赖解决的，就不加包；确需新依赖必须先问。
+4. Reuse before writing: search the codebase for an existing helper/component
+   first. If one exists, use it; if it almost fits, extend it — do not build a
+   parallel one next to it.
+5. Read the neighbors first: new code must look like the code around it —
+   naming, error handling, layering, logging conventions all follow the
+   existing style, not your own dialect.
+6. Never invent APIs: confirm a library method exists (check imports, existing
+   usages) before calling it. No new dependencies — if the stdlib or an
+   existing dependency can do it, use that; ask before adding any package.
 
-## 写代码之中
+## While you write
 
-7. 错误处理只在能处理的地方处理：不写吞掉异常的 catch，不用默认值掩盖失败，
-   不为"不崩"牺牲"正确"。失败要响亮，静默降级必须是显式设计而不是顺手兜底。
-8. 禁止一次性抽象：只有一个实现就不建 interface，只有一个调用者就不抽 helper，
-   没有第二个场景就不加配置项。"为了未来扩展性"不是理由，出现第二个用例再抽。
-9. 注释只写"为什么"和约束，不写"做了什么"：代码自己能说的不注释；
-   禁止"新增了XX""修改了XX"这类对 reviewer 说话的注释。
-10. 命名说人话：禁止 data2 / temp / handleStuff / doProcess 这类空壳名。
-    名字说不清楚，说明职责没想清楚，先想清楚再写。
-11. 不硬编码：路径、端口、阈值、魔法数字——命名为常量或走项目的配置约定。
-12. 涉及数据量的代码要声明规模假设：这个循环/查询在 1 万条数据时还成立吗？
-    N+1 查询、整文件读内存、无界输入上的嵌套循环，写之前先说明为什么可接受。
+7. Handle errors only where you can act on them: no exception-swallowing
+   catches, no default values that mask failures, no trading correctness for
+   "doesn't crash". Fail loud; silent degradation must be an explicit design
+   decision, never a reflex.
+8. No speculative abstraction: one implementation gets no interface, one
+   caller gets no extracted helper, one use case gets no config option.
+   "For future extensibility" is not a reason — abstract when the second
+   use case arrives.
+9. Comments explain WHY and constraints, never WHAT: don't narrate what the
+   code already says; never write reviewer-facing comments like "added X" or
+   "changed Y".
+10. Names must carry meaning: no data2 / temp / handleStuff / doProcess.
+    If you can't name it clearly, the responsibility isn't clear yet — think
+    first, then write.
+11. No hardcoding: paths, ports, thresholds, magic numbers become named
+    constants or go through the project's config convention.
+12. State your scale assumptions for data-touching code: does this loop/query
+    still hold at 10k rows? N+1 queries, whole-file reads into memory, nested
+    loops over unbounded input — justify them before writing them.
 
-## 改动纪律
+## Change discipline
 
-13. 只碰任务要求的代码：不顺手 reformat、不顺手重命名、不顺手"改进"无关代码。
-    看到值得重构的地方，单独提出来，不混进本次改动。
-14. 替换就删旧：新实现落地时，被替换的旧代码、旧参数、旧 import 当场删除。
-    不留"以防万一"的死代码，不搞 V1/V2 并存——需要兼容期必须是显式要求。
-15. 一次改动只做一件事：功能、重构、格式化不混在同一次提交里。
+13. Touch only what the task requires: no drive-by reformatting, no drive-by
+    renames, no "improving" unrelated code. If something deserves refactoring,
+    propose it separately; never mix it into this change.
+14. Replacement means deletion: when new code lands, the code it replaces —
+    old branches, dead params, stale imports — is deleted in the same change.
+    No "just in case" dead code, no V1/V2 coexistence unless compatibility is
+    an explicit requirement.
+15. One concern per change: feature, refactor, and formatting never share a
+    commit.
 
-## 收工之前
+## Before you claim "done"
 
-16. 跑过才算完成：声称"完成"之前必须实际运行构建和相关测试，
-    报告真实输出。"应该可以了"不是完成状态。
-17. 自检三问，逐条回答：
-    - 换一个同类输入还成立吗？（防特例补丁）
-    - 第二个调用者能直接复用吗？（防位置错误）
-    - 我改的每一行都是这个任务必需的吗？（防 diff 污染）
+16. Run it or it isn't done: actually run the build and the relevant tests
+    before declaring completion, and report the real output. "Should work
+    now" is not a completion state.
+17. Self-check, answering each aloud:
+    - Does it still hold for a different input of the same kind? (anti-patch)
+    - Can a second caller use this directly? (right location)
+    - Is every changed line required by this task? (no diff pollution)
 
-## 测试红线
+## Test red lines
 
-18. 测行为不测实现：测试断言"输入→输出/副作用"，不断言内部调用了什么方法。
-    mock 到测试什么都测不出来 = 没有测试。
-19. 永远不许为了让测试通过而弱化测试：不删断言、不放宽阈值、不跳过用例。
-    测试红了首先怀疑代码，其次怀疑测试写错，最后才和人讨论要不要改预期。
+18. Test behavior, not implementation: assert inputs → outputs/side effects,
+    never "method X was called internally". A test mocked until it can't fail
+    is not a test.
+19. Never weaken a test to make it pass: no deleted assertions, no loosened
+    thresholds, no skipped cases. When a test goes red: suspect the code
+    first, the test's correctness second, and only then discuss changing the
+    expectation with a human.
 
-## 安全红线
+## Security red lines
 
-20. 秘密不进代码不进日志：密钥、token、密码一律走环境变量/配置中心；
-    日志输出前检查有没有带出敏感字段。
-21. SQL 永远参数化，外部输入永远不信任；禁止"临时"关闭证书校验、
-    权限校验这类"回头再改"的后门——没有回头。
+20. Secrets never enter code or logs: keys, tokens, passwords go through env
+    vars / config; check log output for sensitive fields before writing it.
+21. SQL is always parameterized; external input is never trusted; no
+    "temporarily" disabled cert/permission checks with a promise to fix later
+    — there is no later.
 
 ---
 
 ## 附：配套使用习惯（规则文件治一半，这些治另一半）
 
 - **两段式描述功能**：先给通用规则，再给例子并显式标注
-  "（仅是实例之一，不要只对它处理）"。
+  "（仅是实例之一，不要只对它处理 / this is ONE example, do not special-case it）"。
 - **强制两步走**：大改动先要方案清单再要代码，补丁思路在方案阶段一眼可见。
-- **收工咒语**：让 AI 自查"刚才的改动有没有针对例子的特例处理、有没有
-  重复造轮子、有没有碰无关代码，有则给出重构"。
+- **收工咒语**：让 AI 自查 "Check your change for example-specific special
+  cases, reinvented helpers, and touched-but-unrelated code; refactor if any."
 - **Review 时专项扫**：if 特判、catch 兜底、复制粘贴块、V2 并存、
   巨型 diff 里混着 reformat——这五个气味优先抓。
