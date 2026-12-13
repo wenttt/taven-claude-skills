@@ -1,5 +1,5 @@
-# SREAI Chroma Refined Plus
+# Chroma · Aqua 03
 
-128 款图标，保留原有设计。包含彩色浅色、深色与线框 SVG 共 384 个，及离线 HTML Demo、索引、Sprite。Demo 中包含原版与精修版对照，支持搜索、尺寸调整、复制与 PNG 下载。
+[全套说明](../README.md) · [索引](web/icons.json) · [离线预览](web/demo.html) · [许可](../LICENSE-Lucide.txt)
 
-此仓库版本为 SVG 源码及 Demo，原始 ZIP、PNG 批量导出与历史预览图未上传。
+标准图标在 svg 目录，小尺寸图标在 16px 目录。
