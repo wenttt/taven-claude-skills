@@ -1,21 +1,14 @@
-# SREAI / Aqua 03
+# SREAI · Onyx 07
 
-424 个功能图标，三种风格，包含原 128 个英文标识和 296 个新增标识。打开 [demo.html](demo.html) 的本地副本可离线搜索、切换主题、复制 SVG、导出 SVG 或 PNG。请用支持 DecompressionStream 的现代浏览器。可通过 URL 的 #line、#chroma、#duotone 指定初始风格。
+424 个功能，27 个分类。下载后在现代浏览器打开 demo.html，搜索中英文名称、切换背景、复制内联 SVG 或下载 SVG 和 PNG。浏览器需支持 DecompressionStream。
 
-| 风格 | 适用位置 | 示例路径 |
-| --- | --- | --- |
-| Line 雾蓝线条 | 导航和常规操作 | [line/svg/agent.svg](line/svg/agent.svg) |
-| Duotone 冰蓝填充 | 当前选项和关键流程 | [duotone/svg/light/agent.svg](duotone/svg/light/agent.svg) |
-| Chroma 天青双色 | 工作台入口和功能卡片 | [chroma/svg/light/agent.svg](chroma/svg/light/agent.svg) |
+| 风格 | 浅底 | 深底 | 用途 |
+| --- | --- | --- | --- |
+| Line | 石墨黑 #202534 | 暖白 #F6F8FC | 导航与操作 |
+| Duotone | 炭灰与雾青灰 | 珍珠白与浅石青 | 选中态与分组 |
+| Chroma | 墨黑与干邑棕 | 象牙白与香槟金 | 模块入口 |
 
-### 接入
-
-- 20px 及以上用 svg 目录。16px 用同层的 16px 目录。两者均采用 24 × 24 viewBox。小尺寸调整了笔画，少数图标还简化了内部细节。
-- 彩色与双色按背景选择 light 或 dark。Line 推荐内联并使用 currentColor，浅底建议 #224765，深底建议 #E1F5FF。外部 img 不会继承页面颜色，可从预览页下载已写入颜色的版本。
-- 名称和中文分类见每个风格的 web/icons.json。16px 的路径将索引中的 svg/ 替换成 16px/ 即可。兼容目录 chroma/svg/outline 对应 line/svg，小尺寸直接用 line/16px。
-- 旧版两个 demo 入口均已更新。彩色精灵继续用 #sreai- 加英文标识。旧 line/original 已移出当前版本，历史素材可从 [上一版](https://github.com/wenttt/taven-claude-skills/tree/fa81c398228717db0aec974f76ee58117bd1cece/assets/sreai-icons) 取得。
-- 图标按钮请加可读标签。严重程度与告警状态请同时配合文字标识。数据库和云服务图形表示功能，不代表官方商标。
-
-### 来源与许可
-
-[逐项来源](sources.json) · [Lucide 与 Feather 许可](LICENSE-Lucide.txt)。保留 Aqua 03 样稿，补充业务符号，通用图形基于 Lucide 1.8.0 调整。分发时请同时保留许可声明。
+- 以 line/svg/home.svg 和 chroma/svg/light/home.svg 为路径示例。20px 及以上用 svg，小尺寸请将 svg 目录名替换为 16px。双色与彩色图标分别提供 light 和 dark 两种背景适配版。
+- Line 采用 currentColor，内联后可随文字颜色切换。外部 img 不继承网页文字颜色，需要固定颜色时请从预览下载。只显示图标的按钮应配置可读标签，故障等级需同时提供文字。
+- 保留 web/icons.json 和 chroma/svg/outline 兼容路径，后者与 line/svg 相同。精灵图标的 ID 为 sreai- 加英文名称。
+- 系列基于 24 × 24 画布重新绘制。source 目录内含独立的几何定义、名称表和生成脚本，可使用 Python 3 在空目录中运行 python source/forge.py 生成 SVG。运行前请将 names.json 放在当前目录，或直接在 source 目录中运行 python forge.py。生成脚本不需要外部图标库。
